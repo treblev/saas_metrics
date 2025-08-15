@@ -1,0 +1,66 @@
+version: 2
+
+sources:
+  - name: saas_raw
+    description: "Raw SaaS data loaded from Azure Blob into Snowflake"
+    database: SAAS         # change if your DB name differs
+    schema: RAW            # change if your raw schema name differs
+    loaded_at_field: null  
+    tables:
+      - name: customers
+        description: "Customer master data"
+        columns:
+          - name: customer_id
+            tests: [not_null]
+          - name: email
+          - name: country
+          - name: created_at
+
+      - name: subscriptions
+        description: "Customer subscriptions; one row per subscription"
+        columns:
+          - name: subscription_id
+            tests: [not_null, unique]
+          - name: customer_id
+            tests: [not_null]
+          - name: status
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['active','canceled','past_due','trialing']
+          - name: start_date
+          - name: cancel_date
+          - name: monthly_price
+          - name: plan_name
+
+      - name: invoices
+        description: "Billing invoices generated per subscription cycle"
+        columns:
+          - name: invoice_id
+            tests: [not_null, unique]
+          - name: customer_id
+          - name: invoice_date
+          - name: amount_due
+          - name: amount_paid
+          - name: status
+          - name: billing_reason
+
+      - name: payments
+        description: "Payments applied to invoices"
+        columns:
+          - name: payment_id
+            tests: [not_null, unique]
+          - name: invoice_id
+            tests: [not_null]
+          - name: paid_at
+          - name: amount
+          - name: method
+
+      - name: events
+        description: "App activity events (logins, feature use, admin actions)"
+        columns:
+          - name: event_id
+            tests: [not_null, unique]
+          - name: customer_id
+          - name: event_type
+          - name: event_ts
